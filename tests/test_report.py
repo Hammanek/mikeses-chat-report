@@ -123,6 +123,38 @@ class ReportContractTest(unittest.TestCase):
     def test_report_exposes_canonical_public_permalink(self):
         self.assertIn("https://hammanek.github.io/mikeses-chat-report/", self.raw)
 
+    def test_share_controls_have_accessible_feedback(self):
+        buttons = [attrs for tag, attrs in self.parser.tags if tag == "button" and attrs.get("id") == "share-button"]
+        self.assertEqual(len(buttons), 1)
+        self.assertEqual(buttons[0].get("type"), "button")
+        statuses = [attrs for tag, attrs in self.parser.tags if attrs.get("id") == "share-status"]
+        self.assertEqual(len(statuses), 1)
+        self.assertEqual(statuses[0].get("aria-live"), "polite")
+
+    def test_css_supports_keyboard_and_reduced_motion_users(self):
+        self.assertIn(":focus-visible", self.raw)
+        self.assertIn("@media (prefers-reduced-motion: reduce)", self.raw)
+        self.assertIn("env(safe-area-inset-top", self.raw)
+        self.assertIn("env(safe-area-inset-bottom", self.raw)
+
+    def test_css_guards_long_content_and_navigation_against_overflow(self):
+        compact = re.sub(r"\s+", "", self.raw)
+        self.assertIn("overflow-wrap:anywhere", compact)
+        self.assertIn("min-width:0", compact)
+        self.assertIn("overflow-x:auto", compact)
+        self.assertIn("max-width:100%", compact)
+
+    def test_share_script_uses_canonical_url_and_progressive_fallbacks(self):
+        self.assertIn('const REPORT_URL = "https://hammanek.github.io/mikeses-chat-report/";', self.raw)
+        self.assertIn("navigator.share", self.raw)
+        self.assertIn("navigator.clipboard.writeText(REPORT_URL)", self.raw)
+        self.assertNotIn("alert(", self.raw)
+
+    def test_favicon_is_embedded_to_avoid_missing_favicon_request(self):
+        icons = [attrs.get("href", "") for tag, attrs in self.parser.tags if tag == "link" and "icon" in attrs.get("rel", "").split()]
+        self.assertTrue(icons, "No declared favicon; browsers request /favicon.ico automatically")
+        self.assertTrue(all(href.startswith("data:image/svg+xml,") for href in icons), "Favicon must not require a network request")
+
 
 if __name__ == "__main__":
     unittest.main()

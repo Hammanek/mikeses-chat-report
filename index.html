@@ -7,17 +7,329 @@
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111510">
   <meta name="color-scheme" content="dark">
   <meta name="description" content="Humorný, datově podložený přehled nejvýraznějších účtů a projevů v chatu kanálu Mikeses.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2362f56b'/%3E%3Cpath d='M12 48V16h9l11 17 11-17h9v32h-9V31L32 47 21 31v17z' fill='%23071008'/%3E%3C/svg%3E">
   <link rel="canonical" href="https://hammanek.github.io/mikeses-chat-report/">
   <title>Mikeses Chat Report — největší prasata, úchyláci a legendy chatu</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0e0a;
+      --surface: #131812;
+      --surface-raised: #192017;
+      --text: #f2f6ef;
+      --muted: #b3beb0;
+      --faint: #899484;
+      --accent: #62f56b;
+      --accent-dark: #153c1b;
+      --border: #2b3829;
+      --focus: #b8ff99;
+      --radius: 18px;
+      --page: 70rem;
+      --gutter: clamp(1rem, 4vw, 2rem);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 5.5rem;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
+    }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 1rem;
+      line-height: 1.62;
+      text-rendering: optimizeLegibility;
+    }
+    button, input { font: inherit; }
+    button, a, summary { touch-action: manipulation; }
+    button, summary { user-select: none; -webkit-user-select: none; }
+    p, li, dd, dt, a, blockquote, summary, h1, h2, h3, h4 { overflow-wrap: anywhere; }
+    main > section > *, ol > li, dl > div, details, .permalink-row > * { min-width: 0; }
+    img, svg { display: block; max-width: 100%; }
+    a { color: var(--accent); text-underline-offset: 0.2em; }
+    button, summary, a { -webkit-touch-callout: none; }
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 4px;
+      border-radius: 5px;
+    }
+    ::selection { background: var(--accent); color: #071008; }
+
+    .skip-link {
+      position: fixed;
+      inset: 0 auto auto 1rem;
+      z-index: 100;
+      min-height: 44px;
+      padding: 0.65rem 1rem;
+      background: var(--accent);
+      color: #071008;
+      font-weight: 800;
+      transform: translateY(-140%);
+    }
+    .skip-link:focus { transform: translateY(0); }
+
+    .masthead, .section-nav, main, footer {
+      width: min(calc(100% - 2 * var(--gutter)), var(--page));
+      margin-inline: auto;
+    }
+    .masthead {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.35rem 1rem;
+      padding-top: calc(1.25rem + env(safe-area-inset-top, 0px));
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+    .masthead p { margin: 0; }
+    .masthead p:first-child {
+      color: var(--accent);
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .section-nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      max-width: 100%;
+      gap: 0.3rem;
+      margin-top: 1rem;
+      padding: 0.5rem 0;
+      overflow-x: auto;
+      overscroll-behavior-inline: contain;
+      scrollbar-width: thin;
+      background: rgb(11 14 10 / 96%);
+      border-bottom: 1px solid var(--border);
+    }
+    .section-nav a {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0.45rem 0.8rem;
+      color: var(--muted);
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    main > section {
+      padding-block: clamp(2.8rem, 8vw, 5.5rem);
+      border-bottom: 1px solid var(--border);
+    }
+    main > section:last-of-type { border-bottom: 0; }
+    main > section > p { max-width: 48rem; }
+    main > section > p:first-child:not(.permalink-label) {
+      margin: 0 0 0.75rem;
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 850;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    h1, h2, h3, h4, p { margin-top: 0; }
+    h1, h2, h3, h4 { line-height: 1.08; letter-spacing: -0.035em; }
+    h1 {
+      max-width: 14ch;
+      margin-bottom: 1.4rem;
+      font-size: clamp(2.65rem, 9vw, 5.5rem);
+      font-weight: 850;
+    }
+    h2 { margin-bottom: 1rem; font-size: clamp(2rem, 6vw, 3.35rem); }
+    h3 { margin-bottom: 0.65rem; font-size: clamp(1.3rem, 4vw, 1.75rem); }
+    h4 { margin-bottom: 0.5rem; font-size: 1.1rem; }
+    h3 span { display: block; margin-top: 0.35rem; color: var(--muted); font-size: 0.75em; letter-spacing: -0.01em; }
+    p, dd { color: var(--muted); }
+    strong, dt { color: var(--text); }
+    code {
+      padding: 0.08em 0.35em;
+      background: #20291e;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      color: #ddf8d9;
+      font-size: 0.9em;
+    }
+
+    aside {
+      margin-block: 1.5rem;
+      padding: 1rem 1.1rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 0 12px 12px 0;
+      color: var(--muted);
+    }
+    ol { margin: 1.5rem 0 0; padding: 0; list-style: none; counter-reset: rank; }
+    ol > li { counter-increment: rank; }
+    #prehled > ol, #prasata > ol:first-of-type, #bany > ol {
+      display: grid;
+      gap: 1rem;
+    }
+    #prehled > ol > li, #prasata > ol:first-of-type > li, #bany > ol > li {
+      position: relative;
+      padding: 1.25rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    #prehled > ol > li::before, #prasata > ol:first-of-type > li::before, #bany > ol > li::before {
+      content: "0" counter(rank);
+      display: block;
+      margin-bottom: 1.25rem;
+      color: var(--accent);
+      font-size: 1.8rem;
+      font-weight: 850;
+      letter-spacing: -0.06em;
+      line-height: 1;
+    }
+    #prehled > ol > li > p:first-child {
+      margin-bottom: 0.5rem;
+      color: var(--faint);
+      font-size: 0.77rem;
+      font-weight: 800;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+    }
+    #prehled > ol > li h3 { font-size: 2rem; }
+    #prehled > ol > li > p:last-child, #prasata li > p:last-of-type, #bany li > p:last-child { margin-bottom: 0; }
+
+    details {
+      margin-top: 1.1rem;
+      border-top: 1px solid var(--border);
+    }
+    summary {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      min-height: 48px;
+      color: var(--accent);
+      cursor: pointer;
+      font-size: 0.92rem;
+      font-weight: 750;
+      list-style-position: inside;
+    }
+    details[open] summary { color: var(--text); }
+    blockquote {
+      margin: 0.75rem 0 0;
+      padding: 0.85rem 1rem;
+      background: #0e130d;
+      border-radius: 10px;
+      color: #d6dfd1;
+      font-size: 0.94rem;
+    }
+    blockquote cite { display: block; margin-top: 0.4rem; color: var(--faint); font-size: 0.78rem; font-style: normal; }
+
+    #prasata > ol:last-of-type, #urazky > ol {
+      display: grid;
+      gap: 0.6rem;
+    }
+    #prasata > ol:last-of-type > li, #urazky > ol > li, #incel > ol > li {
+      padding: 1rem 1rem 1rem 3.4rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    #prasata > ol:last-of-type > li::before, #urazky > ol > li::before, #incel > ol > li::before {
+      content: counter(rank) ".";
+      float: left;
+      margin-left: -2.35rem;
+      color: var(--accent);
+      font-weight: 850;
+    }
+    #incel > ol { display: grid; gap: 1rem; }
+    #incel > ol > li p:last-child { margin-bottom: 0; }
+
+    dl { display: grid; gap: 0.75rem; margin: 1.5rem 0 0; }
+    dl > div {
+      padding: 1.15rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+    dt { margin-bottom: 0.35rem; font-weight: 800; }
+    dd { margin: 0; }
+
+    .share-section {
+      margin-block: 2rem 0;
+      padding: clamp(1.25rem, 5vw, 2.5rem) !important;
+      background: var(--surface-raised);
+      border: 1px solid var(--border) !important;
+      border-radius: var(--radius);
+    }
+    .share-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+      min-height: 48px;
+      padding: 0.65rem 1.05rem;
+      background: var(--accent);
+      border: 0;
+      border-radius: 12px;
+      color: #071008;
+      cursor: pointer;
+      font-weight: 850;
+      transition: transform 120ms ease-out, background-color 120ms ease-out;
+    }
+    .share-button svg { width: 1.2rem; height: 1.2rem; }
+    .share-button:disabled { cursor: wait; opacity: 0.72; }
+    .share-button:active { transform: scale(0.97); background: #8bff8f; }
+    .share-button[hidden] { display: none; }
+    #share-status { min-height: 1.6em; margin: 0.7rem 0 0; color: var(--text); font-size: 0.9rem; }
+    .permalink-label { display: block; margin: 1rem 0 0.35rem; color: var(--muted); font-size: 0.9rem; font-weight: 700; }
+    .permalink { width: 100%; min-height: 48px; padding: 0.65rem 0.8rem; background: #0b100a; color: var(--text); border: 1px solid var(--border); border-radius: 10px; font-size: 16px; }
+    .back-link { display: inline-flex; align-items: center; min-height: 44px; margin-top: 0.7rem; }
+    footer { padding-block: 1.5rem calc(2rem + env(safe-area-inset-bottom, 0px)); color: var(--faint); font-size: 0.83rem; }
+    footer p { margin: 0; }
+
+    @media (hover: hover) and (pointer: fine) {
+      .section-nav a:hover { background: var(--surface-raised); color: var(--text); }
+      .share-button:hover { background: #8bff8f; }
+      summary:hover { color: #a2ff9f; }
+      a:hover { color: #a2ff9f; }
+    }
+    @media (min-width: 44rem) {
+      #prehled > ol { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      #prasata > ol:first-of-type, #bany > ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      #statistiky dl, #metodika dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .section-nav { gap: 0.55rem; }
+      .section-nav a { padding-inline: 0.95rem; }
+      #prehled > ol > li, #prasata > ol:first-of-type > li, #bany > ol > li { padding: 1.6rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+    @media print {
+      :root { color-scheme: light; --bg: #fff; --surface: #fff; --surface-raised: #fff; --text: #111; --muted: #333; --faint: #444; --border: #bbb; --accent: #145d20; }
+      .section-nav, .share-button, .skip-link { display: none !important; }
+      details > * { display: block !important; }
+      main > section { break-inside: avoid; }
+    }
+  </style>
 </head>
 <body>
-  <a href="#obsah">Přeskočit na obsah</a>
-  <header>
+  <a class="skip-link" href="#obsah">Přeskočit na obsah</a>
+  <header class="masthead">
     <p>Kick chat výzkum · #mikeses</p>
     <p>Analýza 22. 8.–8. 12. 2026 · přibližně 611 tisíc zpráv</p>
   </header>
 
-  <nav aria-label="Obsah reportu">
+  <nav class="section-nav" aria-label="Obsah reportu">
     <a href="#prehled">Přehled</a>
     <a href="#prasata">Prasata</a>
     <a href="#incel">Incel?</a>
@@ -270,16 +582,85 @@
       </dl>
     </section>
 
-    <section aria-labelledby="sdilet-title">
+    <section class="share-section" aria-labelledby="sdilet-title">
       <h2 id="sdilet-title">Pošli to dál</h2>
-      <p>Odkaz vede na veřejnou statickou verzi reportu:</p>
-      <p><a href="https://hammanek.github.io/mikeses-chat-report/">https://hammanek.github.io/mikeses-chat-report/</a></p>
-      <a href="#prehled">Zpět na začátek</a>
+      <p>Nasadit do skupinového chatu, poslat kámošovi nebo si jen uložit na později.</p>
+      <button class="share-button" id="share-button" type="button" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle>
+          <path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"></path>
+        </svg>
+        Sdílet report
+      </button>
+      <p id="share-status" role="status" aria-live="polite"></p>
+      <label class="permalink-label" for="permalink">Stálý veřejný odkaz</label>
+      <div class="permalink-row">
+        <input class="permalink" id="permalink" type="url" value="https://hammanek.github.io/mikeses-chat-report/" readonly spellcheck="false" autocomplete="off">
+      </div>
+      <a class="back-link" href="#prehled">Zpět na začátek</a>
     </section>
   </main>
 
   <footer>
     <p>Mikeses Chat Report · nezávislá fanouškovská statistika · vytvořeno 8. 12. 2026</p>
   </footer>
+  <script>
+    (() => {
+      "use strict";
+      const REPORT_URL = "https://hammanek.github.io/mikeses-chat-report/";
+      const shareButton = document.getElementById("share-button");
+      const shareStatus = document.getElementById("share-status");
+      const permalink = document.getElementById("permalink");
+
+      if (!shareButton || !shareStatus || !permalink) return;
+      shareButton.hidden = false;
+
+      const announce = (message) => {
+        shareStatus.textContent = message;
+      };
+
+      const copyPermalink = async () => {
+        if (!navigator.clipboard) throw new Error("Clipboard API unavailable");
+        await navigator.clipboard.writeText(REPORT_URL);
+        announce("Odkaz je zkopírovaný. Stačí ho vložit a sdílet.");
+      };
+
+      const showManualFallback = () => {
+        permalink.focus();
+        permalink.select();
+        announce("Automatické kopírování není dostupné. Odkaz je označený — zkopíruj ho ručně.");
+      };
+
+      shareButton.addEventListener("click", async () => {
+        shareButton.disabled = true;
+        announce("Připravuji sdílení…");
+        try {
+          if (navigator.share) {
+            try {
+              await navigator.share({
+                title: "Mikeses Chat Report",
+                text: "Největší prasata, úchyláci a legendy Mikeses chatu.",
+                url: REPORT_URL,
+              });
+              announce("Report je na cestě. Díky za sdílení.");
+              return;
+            } catch (error) {
+              if (error && error.name === "AbortError") {
+                announce("Sdílení bylo zrušené. Odkaz zůstává dostupný níže.");
+                return;
+              }
+            }
+          }
+          try {
+            await copyPermalink();
+          } catch (error) {
+            showManualFallback();
+          }
+        } finally {
+          shareButton.disabled = false;
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
