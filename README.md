@@ -28,6 +28,8 @@ Vyžadují pouze Python standardní knihovnu:
 python -m unittest discover -s tests -v
 ```
 
-## Publikování
+## Veřejný report a publikování
 
-Cílová veřejná adresa je `https://hammanek.github.io/mikeses-chat-report/`. Stránka se publikuje z kořene větve `main` pomocí GitHub Pages.
+Report je dostupný na **[hammanek.github.io/mikeses-chat-report](https://hammanek.github.io/mikeses-chat-report/)**.
+
+Stránka se publikuje z kořene větve `main` pomocí GitHub Pages s vynuceným HTTPS. Úprava se nasadí pushnutím souboru `index.html` do této větve.
