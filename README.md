@@ -28,6 +28,25 @@ Vyžadují pouze Python standardní knihovnu:
 python -m unittest discover -s tests -v
 ```
 
+Strukturální testy používají pouze standardní knihovnu a kontrolují mimo jiné, že se citlivá obsahová pravidla vyhodnocují z viditelného textu, nikoli z JavaScriptu či CSS.
+
+### Reálný Chromium smoke test
+
+Pro něj je potřeba jednorázově nainstalovat **vývojářskou** závislost. Samotná publikovaná stránka žádné externí knihovny nepotřebuje:
+
+```powershell
+python -m pip install playwright
+playwright install chromium
+python tests/browser_smoke.py
+```
+
+Smoke test sám spustí a vypne dočasný lokální server na volném portu. Ověří čtyři viewporty, no-JS režim, klávesnici, reduced-motion a všechny větve sdílení. Negativní kontroly dokazují, že testy odhalí odstraněný listener i ruční fallback:
+
+```powershell
+python tests/browser_smoke.py --mutation no-listener  # očekávaný FAIL
+python tests/browser_smoke.py --mutation no-fallback  # očekávaný FAIL
+```
+
 ## Veřejný report a publikování
 
 Report je dostupný na **[hammanek.github.io/mikeses-chat-report](https://hammanek.github.io/mikeses-chat-report/)**.

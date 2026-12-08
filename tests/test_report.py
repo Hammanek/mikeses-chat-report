@@ -17,8 +17,11 @@ class ReportParser(HTMLParser):
         self.details = 0
         self.summaries = 0
         self._details_stack = []
+        self._suppressed_text_depth = 0
 
     def handle_starttag(self, tag, attrs):
+        if tag in {"script", "style"}:
+            self._suppressed_text_depth += 1
         attributes = dict(attrs)
         self.tags.append((tag, attributes))
         if "id" in attributes:
@@ -35,9 +38,12 @@ class ReportParser(HTMLParser):
     def handle_endtag(self, tag):
         if tag == "details" and self._details_stack:
             self._details_stack.pop()
+        if tag in {"script", "style"} and self._suppressed_text_depth:
+            self._suppressed_text_depth -= 1
 
     def handle_data(self, data):
-        self.text.append(data)
+        if not self._suppressed_text_depth:
+            self.text.append(data)
 
     @property
     def visible_text(self):
@@ -154,6 +160,25 @@ class ReportContractTest(unittest.TestCase):
         icons = [attrs.get("href", "") for tag, attrs in self.parser.tags if tag == "link" and "icon" in attrs.get("rel", "").split()]
         self.assertTrue(icons, "No declared favicon; browsers request /favicon.ico automatically")
         self.assertTrue(all(href.startswith("data:image/svg+xml,") for href in icons), "Favicon must not require a network request")
+
+    def test_parser_excludes_script_and_style_from_visible_content(self):
+        parser = ReportParser()
+        parser.feed("<main><p>viditelný obsah</p><script>tajný incel skript</script><style>.tajny-styl{color:red}</style></main>")
+        self.assertIn("viditelný obsah", parser.visible_text)
+        self.assertNotIn("tajný incel skript", parser.visible_text)
+        self.assertNotIn("tajny-styl", parser.visible_text)
+
+    def test_safe_area_layout_covers_edges_and_sticky_controls(self):
+        compact = re.sub(r"\s+", "", self.raw)
+        self.assertIn("env(safe-area-inset-left", compact)
+        self.assertIn("env(safe-area-inset-right", compact)
+        self.assertIn("top:env(safe-area-inset-top", compact)
+        self.assertIn("scroll-padding-top:calc(5.5rem+env(safe-area-inset-top", compact)
+
+    def test_definitive_incel_diagnosis_would_break_content_contract(self):
+        text = self.parser.visible_text.casefold()
+        self.assertNotRegex(text, r"\b(?:je|byl|byla|bylo|jsou)\s+(?:prokázaný|prokázaná|jednoznačný|jednoznačná)\s+incel\b")
+        self.assertNotRegex(text, r"\b(?:je|byl|byla|bylo|jsou)\s+(?:prokázaný|prokázaná|jednoznačný|jednoznačná)\s+úchylák\b")
 
 
 if __name__ == "__main__":
